@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>SplineWAM | Adaptive Action Horizons for World Action Models</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles/site.css?v=20260930-bspline-reference">
+  <link rel="stylesheet" href="./styles/site.css?v=20261218-iclr2027">
   <script src="./scripts/site.js?v=20260930" defer></script>
   <meta property="og:url" content="https://splinewam.github.io/">
   <meta property="og:image" content="https://splinewam.github.io/static/images/social-preview.jpg">
@@ -34,11 +34,13 @@
         <span><sup>1</sup>Tsinghua University</span><span><sup>2</sup>Shanghai Jiao Tong University</span><span><sup>3</sup>Xiaomi Robotics</span><br class="affiliation-break"><span><sup>4</sup>Peking University</span><span><sup>5</sup>CASIA</span>
       </div>
       <p class="author-notes">* Equal contribution <span>† Corresponding authors</span></p>
+      <p class="publication-venue">ICLR 2027</p>
       <div class="publication-links" aria-label="Project resources">
         <a class="pill" href="https://arxiv.org/pdf/2609.39873" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v6h5M8 13h8M8 17h6"/></svg>Paper</a>
         <a class="pill" href="#real-robot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Videos</a>
         <a class="pill" href="#method"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c5-24 13 22 18-10"/><circle cx="3" cy="17" r="1.5"/><circle cx="21" cy="7" r="1.5"/></svg>Method</a>
-        <span class="pill pill-unavailable" aria-label="Code is not yet available"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>Code <span class="soon">coming soon</span></span>
+        <a class="pill" href="https://github.com/splinewam/splinewam" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
+        <a class="pill" href="https://huggingface.co/sharinka0715/splinewam" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5 12 12l8-4.5M12 12v9"/></svg>Models</a>
       </div>
       <p class="hero-message">A fixed parameter budget. <strong>An adaptive action horizon.</strong></p>
       <figure class="hero-figure">
@@ -55,7 +57,7 @@
     <section class="section section-tint" id="abstract" aria-labelledby="abstract-title">
       <div class="container narrow">
         <h2 class="section-title centered" id="abstract-title">Abstract</h2>
-        <p class="abstract">World action models usually predict fixed-length action chunks. <strong>SplineWAM</strong> instead predicts a fixed-size set of B-spline parameters whose knot times determine the motion’s duration and resolution. Video supervision follows the same adaptive time axis. For asynchronous execution, <strong>Jacobian-Pullback Real-Time Chunking (JP-RTC)</strong> maintains continuity in the actions the robot actually executes. Across two simulation benchmarks and three bimanual real-world tasks, SplineWAM matches or improves task success while executing more control steps per policy call.</p>
+        <p class="abstract">World action models usually predict fixed-length action chunks. <strong>SplineWAM</strong> instead predicts a fixed-size set of B-spline parameters whose knot times determine the motion’s duration and resolution. Video supervision follows the same adaptive time axis. For asynchronous execution, <strong>Jacobian-Pullback Real-Time Chunking (JP-RTC)</strong> maintains continuity in the actions the robot actually executes. Across two simulation benchmarks and three bimanual real-world tasks, SplineWAM improves success rate in simulation and reaches comparable success rates on real-robot tasks while executing more control steps per policy call.</p>
       </div>
       <div class="container metrics" aria-label="Results at a glance">
         <div class="metric"><h3 class="metric-name">LIBERO-Plus <span>zero-shot</span></h3><div class="metric-pair"><div><span class="metric-value">+8.2<span> pp</span></span><span class="metric-label">Success rate</span></div><div><span class="metric-value">−22<span>%</span></span><span class="metric-label">Policy calls</span></div></div><span class="metric-detail">74.5% vs. 66.3% success · 26.2 vs. 33.6 calls/episode</span></div>
@@ -104,7 +106,7 @@
           </table>
         </div>
         <p class="table-note">Table 2. SR requires all task nodes; PG is the mean fraction of nodes reached. Chunk is the mean number of executed control steps per policy call, not a speedup in wall-clock time.</p>
-        <p class="result-discussion">Naive RTC executes longer chunks but achieves lower SR and PG than JP-RTC on all three tasks. JP-RTC executes 1.2–1.6× more steps per call than action chunking; the largest success gain is on the highly compressible Clean Whiteboard task (+10.0 pp).</p>
+        <p class="result-discussion">Naive RTC executes longer chunks but achieves lower SR and PG than JP-RTC on all three tasks. With JP-RTC, SplineWAM reaches success rates comparable to action chunking across all three tasks while executing 1.2–1.6× more control steps per policy call, with the largest success gain on the highly compressible Clean Whiteboard task (+10.0 pp).</p>
         <p class="video-note">Playback rates below are relative to the supplied recordings.</p>
         <div class="task-list">
           <article class="task-block">
@@ -157,23 +159,20 @@
           </table>
         </div>
         <p class="table-note">Table 1. Success is episode-weighted; calls count policy-model invocations. Steps/call counts executed control steps. Results are single-run point estimates.</p>
-        <div class="ablation-study"><h3>Execution Budget and Fitting Tolerance</h3><p>When varying the execution budget, SplineWAM matches the action-chunking baseline’s best success rate with fewer policy calls on both RoboCasa and LIBERO-Plus. These are matched-success operating points from the ablation, distinct from the default settings above.</p><figure><button class="figure-button" type="button" data-figure="./static/images/ablations.webp" data-caption="Fitting tolerance and execution budget ablations on RoboCasa and LIBERO-Plus." aria-label="Enlarge ablation results"><img src="./static/images/ablations.webp" width="2600" height="1245" alt="Success versus fitting tolerance and execution budget on RoboCasa and LIBERO-Plus" loading="lazy"></button></figure></div>
+        <div class="ablation-study"><h3>Execution Budget and Fitting Tolerance</h3><p>When varying the execution budget, SplineWAM matches the action-chunking baseline’s best success rate with 2.2× fewer policy calls on RoboCasa and 2.5× fewer on LIBERO-Plus. Compared to running the same SplineWAM-Knot model with a fixed number of steps per call (dashed green curve), the adaptive row budget is never below a fixed schedule at matched steps per call, adding +0.5 to +3.2 pp on LIBERO-Plus as the executed length grows.</p><figure><button class="figure-button" type="button" data-figure="./static/images/ablations.webp?v=20261218" data-caption="Fitting tolerance and execution budget ablations on RoboCasa and LIBERO-Plus, including a fixed-step schedule using the same SplineWAM-Knot model (dashed green curve)." aria-label="Enlarge ablation results"><img src="./static/images/ablations.webp?v=20261218" width="2600" height="1249" alt="Success versus fitting tolerance and execution budget on RoboCasa and LIBERO-Plus, comparing Action Chunking, Naive B-Spline, SplineWAM-Knot with a row budget, and SplineWAM-Knot with fixed steps per call" loading="lazy"></button></figure></div>
       </div>
     </section>
     <section class="section section-tint" id="citation" aria-labelledby="citation-title">
       <div class="container">
         <div class="citation-heading"><h2 class="section-title" id="citation-title">Citation</h2><button type="button" class="copy-button" id="copy-citation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></svg><span>Copy BibTeX</span></button></div>
-        <pre class="citation-code"><code id="bibtex">@article{guo2026splinewam,
-  title  = {SplineWAM: Adaptive Action Horizons for World Action
-            Models via B-Spline Representations},
-  author = {Guo, Jun and Han, Xiaoshen and Li, Qiwei and Sun, Nan
-            and Li, Peiyan and Wang, Heyun and Lai, Hang
-            and Zhang, Weinan and Li, Xinghang and Liu, Huaping},
-  journal = {arXiv preprint arXiv:2609.39873},
-  year    = {2026},
-  eprint  = {2609.39873},
-  archivePrefix = {arXiv},
-  url     = {https://arxiv.org/abs/2609.39873}
+        <pre class="citation-code"><code id="bibtex">@inproceedings{guo2027splinewam,
+  title     = {SplineWAM: Adaptive Action Horizons for World Action
+               Models via B-Spline Representations},
+  author    = {Guo, Jun and Han, Xiaoshen and Li, Qiwei and Sun, Nan
+               and Li, Peiyan and Wang, Heyun and Lai, Hang
+               and Zhang, Weinan and Li, Xinghang and Liu, Huaping},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
 }</code></pre>
         <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
       </div>

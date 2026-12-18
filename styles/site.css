@@ -164,12 +164,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible,video:focus-visible,.
 .author-notes span {
   margin-left:13px;
 }
+.publication-venue {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:14px auto 0;
+  padding:5px 15px;
+  border-radius:999px;
+  background:var(--accent-light);
+  color:var(--accent-dark);
+  border:1px solid #cce0d5;
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:0.03em;
+  line-height:1.2;
+}
 .publication-links {
   display:flex;
   justify-content:center;
   gap:8px;
   flex-wrap:wrap;
-  margin-top:23px;
+  margin-top:20px;
 }
 .pill {
   height:41px;
